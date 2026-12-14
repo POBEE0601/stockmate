@@ -1,0 +1,56 @@
+---
+description: StockMate 리퀴드 글래스 금융 UI 토큰, 금지 패턴, 스프링 모션을 모든 화면에서 강제한다.
+alwaysApply: true
+---
+
+# StockMate Design System
+
+하이엔드 개인 투자 웹앱. 호가창·빽빽한 표 대신 벤토 그리드, 몰입형 차트, 하단 플로팅 글래스 독을 유지한다. 숫자·색·모션은 아래 토큰만 쓴다.
+
+## 금지
+
+- 보라·파랑 네온 그라데이션, `from-violet` / `from-purple` / `from-indigo` / `to-fuchsia` / `bg-blue-600`
+- 원색 시세색: `text-red-500`, `text-blue-500`, `bg-red-500`, `bg-blue-500`, `#ff0000`, `#0000ff`
+- `shadow-sm` · `shadow-md` · `shadow-lg` · `shadow-xl` · `drop-shadow`
+- `ease-*`, `linear`, `duration-*`, `transition-all` 로 버튼·탭·모달을 움직이지 않는다
+- 시세 `<table>`, 1px 꽉 찬 격자 테두리, 호가창형 밀집 텍스트
+
+배경의 6% 이하 화이트/시맨틱 블러 오브는 깊이 표현으로만 허용한다. 독의 떠 있는 느낌은 `shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)]` 만 쓴다.
+
+## 컬러
+
+베이스 `#090A0F`. 시세색은 CSS 변수만 사용한다 (`text-[color:var(--up)]`).
+
+- 글로벌(`data-tone="mint"`): 상승 `#34D399` / `#10B981`, 하락 `#C9897C`
+- 한국식(`data-tone="kr"`): 상승 `#E07A6B` / `#C45D52`, 하락 `#7E93B8`
+- 보합: `text-white/55`. 두 톤 외 상승/하락색 추가 금지.
+
+## 글래스
+
+카드·독·모달·툴팁·팔레트는 이 표면만 쓴다.
+
+```tsx
+// ❌ BAD
+<div className="rounded-lg bg-slate-800 shadow-md transition-all duration-300 ease-out" />
+
+// ✅ GOOD
+<div className="rounded-[28px] border border-white/15 bg-white/[0.05] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] backdrop-blur-2xl" />
+```
+
+활성 탭 인디케이터는 `layoutId` 물방울(`rounded-full bg-white/12` + 동일 inset highlight).
+
+## 숫자 · 모션
+
+주가, 수익률, 퍼센트, 축·툴팁 숫자는 `tabular-nums`. 변동이 폭을 밀면 `min-w` 로 고정한다.
+
+호버, 기간 탭, 상세 모달은 `src/lib/motion.ts` 의 `spring` 만 사용한다: `{ type: "spring", stiffness: 380, damping: 30 }`.
+
+```tsx
+// ❌ BAD
+<button className="transition hover:scale-105 duration-200 ease-in-out" />
+
+// ✅ GOOD
+<motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={spring} />
+```
+
+종목 상세는 배경 `backdrop-blur-2xl` 위에 스프링으로 연다. 차트 기간 전환은 포인트 보간으로 모핑하고, 툴팁에는 그 시점 가격·거래량을 표시한다.
