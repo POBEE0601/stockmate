@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+body {
+  min-height: 100vh; color: #e8ecf4; background: #060913;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+/* 배경: 천천히 움직이는 빛 덩어리 → 유리 뒤로 비쳐서 리퀴드 글래스 질감을 만든다 */
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 15% 20%, rgba(56,189,248,.35), transparent 70%),
+    radial-gradient(38% 40% at 85% 15%, rgba(168,85,247,.30), transparent 70%),
+    radial-gradient(45% 40% at 70% 85%, rgba(20,184,166,.28), transparent 70%),
+    radial-gradient(35% 35% at 10% 85%, rgba(236,72,153,.18), transparent 70%);
+  filter: blur(30px); animation: drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(3%, -2%, 0) scale(1.08) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+.glass {
+  position: relative; border-radius: 1.5rem;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.05), 0 10px 40px rgba(0,0,0,.35);
+}
+.glass::before { /* 상단 반사광 */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), transparent 35%);
+  mask: linear-gradient(#000, transparent 60%); -webkit-mask: linear-gradient(#000, transparent 60%);
+}
+.glass-inner {
+  border-radius: 1rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.glass-pop {
+  border-radius: 1rem; padding: .85rem 1rem;
+  background: rgba(14,20,36,.72); border: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 18px 50px rgba(0,0,0,.5);
+}
+.glass-input {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2); backdrop-filter: blur(16px);
+}
+.glass-btn {
+  background: linear-gradient(180deg, rgba(125,211,252,.95), rgba(56,189,248,.8));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 24px rgba(56,189,248,.35);
+  transition: transform .15s, box-shadow .15s;
+}
+.glass-btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 30px rgba(56,189,248,.5); }
+/* backdrop-filter가 카드마다 쌓임 맥락을 만들기 때문에, 도움말이 열린 카드를 위로 올린다 */
+.glass:hover, .glass:focus-within { z-index: 30; }
